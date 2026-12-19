@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemini 2.5 Pro API (Ref.) Token Cost Calculator — TokenCostDB</title>
+  <meta name="description" content="Estimate daily, monthly, and annual Gemini 2.5 Pro API (Ref.) spend with editable input, output, and prompt-cache per-1M token rates. Runs strictly in your browser.">
+  <link rel="canonical" href="https://superty-test.github.io/tokencostdb/gemini-2-5-pro-api-cost-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gemini 2.5 Pro API (Ref.) Token Cost Calculator — TokenCostDB">
+  <meta property="og:description" content="Estimate daily, monthly, and annual Gemini 2.5 Pro API (Ref.) spend with editable input, output, and prompt-cache per-1M token rates. Runs strictly in your browser.">
+  <meta property="og:url" content="https://superty-test.github.io/tokencostdb/gemini-2-5-pro-api-cost-calculator.html">
+  <link rel="stylesheet" href="./style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Gemini 2.5 Pro API (Ref.) Token Cost Calculator","description":"Estimate daily, monthly, and annual Gemini 2.5 Pro API (Ref.) spend with editable input, output, and prompt-cache per-1M token rates. Runs strictly in your browser.","url":"https://superty-test.github.io/tokencostdb/gemini-2-5-pro-api-cost-calculator.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are these Gemini 2.5 Pro API (Ref.) prices guaranteed official?","acceptedAnswer":{"@type":"Answer","text":"No. All rates are editable reference baselines ($1.25 in / $10 out per 1M tokens). Verify current billing tiers directly on the provider\u0027s official pricing page."}},{"@type":"Question","name":"How does prompt cache hit rate reduce costs?","acceptedAnswer":{"@type":"Answer","text":"Cached input tokens are billed at a lower read rate. Raising cache hit rate from 0% to 40%-70% on repeated system prompts dramatically reduces monthly input spend."}},{"@type":"Question","name":"Are my prompts or API keys sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. This calculator runs completely offline using local JavaScript with zero tracking, zero cookies, and zero API key inputs."}}]}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="./index.html">
+      <span class="brand-mark">T</span>
+      <span>TokenCostDB</span>
+    </a>
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="./index.html#api">API Costs</a>
+      <a href="./index.html#routing">Routing</a>
+      <a href="./index.html#agents">Agents &amp; RAG</a>
+      <a href="./index.html#ops">n8n &amp; MCP</a>
+      <a href="./about.html">About</a>
+      <a href="https://superty-test.github.io/ecomfeedb/" target="_blank" rel="noopener noreferrer">EcomFeeDB</a>
+      <a href="https://superty-test.github.io/unitcraftlab/" target="_blank" rel="noopener noreferrer">UnitCraftLab</a>
+      <button type="button" class="theme-btn" id="theme-toggle">Dark</button>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <section class="hero">
+    <div class="crumb"><a href="./index.html">TokenCostDB</a> / <a href="./index.html#api">LLM API Token Costs</a> / Gemini 2.5 Pro API (Ref.)</div>
+    <span class="pill">Free · Zero Tracking</span><span class="pill pill-em">Editable Rates</span>
+    <h1>Gemini 2.5 Pro API (Ref.) Token Cost Calculator</h1>
+    <p>Estimate daily, monthly, and annual Gemini 2.5 Pro API (Ref.) spend with editable input, output, and prompt-cache per-1M token rates. Runs strictly in your browser.</p>
+  </section>
+  <div class="calc-layout">
+  <section class="card" id="calc-form">
+    <h2>Model Rates &amp; Traffic Inputs</h2>
+    <div class="field-grid">
+      <div class="field"><label for="inp-in-rate">Input Rate ($ / 1M tok)</label><input id="inp-in-rate" type="number" step="0.01" min="0" value="1.25"></div>
+      <div class="field"><label for="inp-out-rate">Output Rate ($ / 1M tok)</label><input id="inp-out-rate" type="number" step="0.01" min="0" value="10"></div>
+      <div class="field"><label for="inp-cache-rate">Cached Input ($ / 1M tok)</label><input id="inp-cache-rate" type="number" step="0.01" min="0" value="0.31"></div>
+      <div class="field"><label for="inp-cache-pct">Prompt Cache Hit (%)</label><input id="inp-cache-pct" type="number" step="5" min="0" max="95" value="35"></div>
+      <div class="field"><label for="inp-in-tok">Avg. Input Tokens / Req</label><input id="inp-in-tok" type="number" step="100" min="0" value="4000"></div>
+      <div class="field"><label for="inp-out-tok">Avg. Output Tokens / Req</label><input id="inp-out-tok" type="number" step="50" min="0" value="800"></div>
+      <div class="field full"><label for="inp-req-day">Requests per Day</label><input id="inp-req-day" type="number" step="50" min="0" value="400"></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Estimated API Spend</h2>
+    <div class="kpi-grid">
+      <div class="kpi primary"><div class="kpi-label">Monthly Spend (30d)</div><div class="kpi-val" id="kpi-1">-</div></div>
+      <div class="kpi"><div class="kpi-label">Cost / Request</div><div class="kpi-val" id="kpi-2">-</div></div>
+    </div>
+    <table class="ledger"><tbody>
+      <tr><td>Daily Spend</td><td class="r" id="row-daily">-</td></tr>
+      <tr><td>Annualized Spend (12 mo)</td><td class="r" id="row-annual">-</td></tr>
+      <tr><td>Monthly Without Caching</td><td class="r" id="row-uncached">-</td></tr>
+      <tr><td>Monthly Caching Savings</td><td class="r pos" id="row-saved">-</td></tr>
+      <tr><td>Monthly Input Volume</td><td class="r" id="row-in-m">-</td></tr>
+      <tr><td>Monthly Output Volume</td><td class="r" id="row-out-m">-</td></tr>
+    </tbody></table>
+  </section>
+</div>
+  <div class="notice-box"><strong>Note:</strong> Preset rates are editable reference estimates ($/1M tokens). Adjust input, output, and cached rates to match your actual contract or region.</div>
+  <section class="cta-box" aria-label="AgentOps Studio 2026">
+  <h2>Stop Overpaying for Frontier Models When 80% of Prompts Can Route Cheaper</h2>
+  <p><strong>AgentOps Studio 2026</strong> packs 7 AI agent routing presets, 32 governance rules, an interactive token-cost defense calculator, prompt library, and a 22-page Playbook PDF into one offline HTML file— zero monthly subscriptions and zero API keys required.</p>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="https://supertymj.gumroad.com/l/agentops-studio-2026" target="_blank" rel="noopener noreferrer">AgentOps Studio on Gumroad ($29)</a>
+    <a class="btn btn-secondary" href="https://www.etsy.com/listing/4643917465/2026-ai-agent-stack-optimizer-chatgpt" target="_blank" rel="noopener noreferrer">Get on Etsy ($24)</a>
+    <a class="btn btn-ghost" href="https://supertymj.gumroad.com/l/free-agent-router-en" target="_blank" rel="noopener noreferrer">Free Agent Router Lite ($0+)</a>
+    <a class="btn btn-ghost" href="https://supertymj.gumroad.com/l/mcp-n8n-ops-pack" target="_blank" rel="noopener noreferrer">MCP &amp; n8n Ops Pack ($39)</a>
+  </div>
+</section>
+  <section class="card"><h2>Frequently Asked Questions</h2><div class="faq-item"><h3>Are these Gemini 2.5 Pro API (Ref.) prices guaranteed official?</h3><p>No. All rates are editable reference baselines ($1.25 in / $10 out per 1M tokens). Verify current billing tiers directly on the provider&#39;s official pricing page.</p></div>
+<div class="faq-item"><h3>How does prompt cache hit rate reduce costs?</h3><p>Cached input tokens are billed at a lower read rate. Raising cache hit rate from 0% to 40%-70% on repeated system prompts dramatically reduces monthly input spend.</p></div>
+<div class="faq-item"><h3>Are my prompts or API keys sent anywhere?</h3><p>No. This calculator runs completely offline using local JavaScript with zero tracking, zero cookies, and zero API key inputs.</p></div>
+</section>
+  <section class="card"><h2>Related LLM API Token Costs Tools</h2><div class="chip-links"><a href="./gpt-5-api-cost-calculator.html">GPT-5 API (Ref.)</a><a href="./gpt-4o-api-cost-calculator.html">GPT-4o API (Ref.)</a><a href="./gpt-4o-mini-api-cost-calculator.html">GPT-4o mini API (Ref.)</a><a href="./o3-mini-reasoning-cost-calculator.html">o3-mini Reasoning (Ref.)</a><a href="./claude-sonnet-api-cost-calculator.html">Claude Sonnet API (Ref.)</a><a href="./claude-opus-api-cost-calculator.html">Claude Opus API (Ref.)</a><a href="./index.html">Browse All 36 Calculators</a></div></section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><strong>TokenCostDB</strong> — Free AI token, routing, agent burn &amp; n8n ROI calculators (Zero tracking · Local JS)</div>
+      <div>
+        <a href="./index.html">All 36 Calculators</a> ·
+        <a href="./about.html">Methodology &amp; Privacy</a> ·
+        <a href="https://superty-test.github.io/ecomfeedb/" target="_blank" rel="noopener noreferrer">EcomFeeDB</a> ·
+        <a href="https://superty-test.github.io/unitcraftlab/" target="_blank" rel="noopener noreferrer">UnitCraftLab</a>
+      </div>
+    </div>
+    <p class="disclaimer"><strong>Reference Estimate &amp; Non-Advisory Disclaimer:</strong> TokenCostDB presets are editable reference estimates only. LLM API rates, prompt caching tiers, and SaaS pricing change frequently— always verify live billing tables on official provider documentation. This portal is independent and unaffiliated with OpenAI, Anthropic, Google, DeepSeek, Meta, n8n GmbH, or Zapier. Operational planning utility only; not financial, accounting, or legal advice. © 2026 TokenCostDB.</p>
+  </div>
+</footer>
+<script type="application/json" id="calc-config">{"mode":"api_cost","inRate":1.25,"outRate":10,"cacheRate":0.31,"inTok":4000,"outTok":800,"reqDay":400,"cachePct":35}</script>
+<script src="./calc.js"></script>
+</body>
+</html>
