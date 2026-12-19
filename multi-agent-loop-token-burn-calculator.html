@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Agent Loop Burn Calculator — TokenCostDB</title>
+  <meta name="description" content="Model quadratic input-token growth across multi-turn steps for multi-agent loop burn. Reveals cost per run, cost per 1,000 runs, and monthly burn.">
+  <link rel="canonical" href="https://superty-test.github.io/tokencostdb/multi-agent-loop-token-burn-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Multi-Agent Loop Burn Calculator — TokenCostDB">
+  <meta property="og:description" content="Model quadratic input-token growth across multi-turn steps for multi-agent loop burn. Reveals cost per run, cost per 1,000 runs, and monthly burn.">
+  <meta property="og:url" content="https://superty-test.github.io/tokencostdb/multi-agent-loop-token-burn-calculator.html">
+  <link rel="stylesheet" href="./style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Multi-Agent Loop Burn Calculator","description":"Model quadratic input-token growth across multi-turn steps for multi-agent loop burn. Reveals cost per run, cost per 1,000 runs, and monthly burn.","url":"https://superty-test.github.io/tokencostdb/multi-agent-loop-token-burn-calculator.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do multi-step agent loops get expensive quickly?","acceptedAnswer":{"@type":"Answer","text":"Each new turn re-sends the growing conversation history plus prior tool outputs. Ten steps with +1,500 token growth per turn consumes far more than 10x the initial prompt."}},{"@type":"Question","name":"How can I shrink context window bloat?","acceptedAnswer":{"@type":"Answer","text":"Truncate stale tool JSON payloads, summarize completed turns, cache static system instructions, and set strict max-step limits."}},{"@type":"Question","name":"What is Input Growth per Step?","acceptedAnswer":{"@type":"Answer","text":"The average new tokens (user messages, retrieved chunks, or tool JSON) appended to the context window after every step."}}]}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="./index.html">
+      <span class="brand-mark">T</span>
+      <span>TokenCostDB</span>
+    </a>
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="./index.html#api">API Costs</a>
+      <a href="./index.html#routing">Routing</a>
+      <a href="./index.html#agents">Agents &amp; RAG</a>
+      <a href="./index.html#ops">n8n &amp; MCP</a>
+      <a href="./about.html">About</a>
+      <a href="https://superty-test.github.io/ecomfeedb/" target="_blank" rel="noopener noreferrer">EcomFeeDB</a>
+      <a href="https://superty-test.github.io/unitcraftlab/" target="_blank" rel="noopener noreferrer">UnitCraftLab</a>
+      <button type="button" class="theme-btn" id="theme-toggle">Dark</button>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <section class="hero">
+    <div class="crumb"><a href="./index.html">TokenCostDB</a> / <a href="./index.html#agents">Agent &amp; RAG Budgets</a> / Multi-Agent Loop Burn</div>
+    <span class="pill">Free · Zero Tracking</span><span class="pill pill-em">Editable Rates</span>
+    <h1>Multi-Agent Loop Burn Calculator</h1>
+    <p>Model quadratic input-token growth across multi-turn steps for multi-agent loop burn. Reveals cost per run, cost per 1,000 runs, and monthly burn.</p>
+  </section>
+  <div class="calc-layout">
+  <section class="card" id="calc-form">
+    <h2>Multi-Turn Loop Parameters</h2>
+    <div class="field-grid">
+      <div class="field"><label for="inp-steps">Steps / Turns per Run</label><input id="inp-steps" type="number" step="1" min="1" value="8"></div>
+      <div class="field"><label for="inp-runs-day">Runs per Day</label><input id="inp-runs-day" type="number" step="10" min="0" value="200"></div>
+      <div class="field"><label for="inp-base-ctx">Base Prompt + System (tok)</label><input id="inp-base-ctx" type="number" step="100" min="0" value="3500"></div>
+      <div class="field"><label for="inp-growth">Context Growth / Step (tok)</label><input id="inp-growth" type="number" step="100" min="0" value="1200"></div>
+      <div class="field"><label for="inp-out-step">Output Tokens / Step</label><input id="inp-out-step" type="number" step="50" min="0" value="400"></div>
+      <div class="field"><label for="inp-in-rate">Input Rate ($ / 1M)</label><input id="inp-in-rate" type="number" step="0.05" min="0" value="3"></div>
+      <div class="field full"><label for="inp-out-rate">Output Rate ($ / 1M)</label><input id="inp-out-rate" type="number" step="0.05" min="0" value="15"></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Agent Loop Token Burn</h2>
+    <div class="kpi-grid">
+      <div class="kpi primary"><div class="kpi-label">Cost per Run</div><div class="kpi-val" id="kpi-1">-</div></div>
+      <div class="kpi"><div class="kpi-label">Monthly Burn (30d)</div><div class="kpi-val" id="kpi-2">-</div></div>
+    </div>
+    <table class="ledger"><tbody>
+      <tr><td>Total Input Tokens / Run</td><td class="r" id="row-in-run">-</td></tr>
+      <tr><td>Total Output Tokens / Run</td><td class="r" id="row-out-run">-</td></tr>
+      <tr><td>Cost per 1,000 Runs</td><td class="r" id="row-per-1k">-</td></tr>
+      <tr><td>Context Bloat Overhead</td><td class="r" id="row-bloat">-</td></tr>
+      <tr><td>Annualized Burn (12 mo)</td><td class="r" id="row-annual">-</td></tr>
+    </tbody></table>
+  </section>
+</div>
+  <div class="notice-box"><strong>Note:</strong> Simulates compounding input context across sequential tool or chat turns (turn i sends base + i x growth tokens).</div>
+  <section class="cta-box" aria-label="AgentOps Studio 2026">
+  <h2>Stop Overpaying for Frontier Models When 80% of Prompts Can Route Cheaper</h2>
+  <p><strong>AgentOps Studio 2026</strong> packs 7 AI agent routing presets, 32 governance rules, an interactive token-cost defense calculator, prompt library, and a 22-page Playbook PDF into one offline HTML file— zero monthly subscriptions and zero API keys required.</p>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="https://supertymj.gumroad.com/l/agentops-studio-2026" target="_blank" rel="noopener noreferrer">AgentOps Studio on Gumroad ($29)</a>
+    <a class="btn btn-secondary" href="https://www.etsy.com/listing/4643917465/2026-ai-agent-stack-optimizer-chatgpt" target="_blank" rel="noopener noreferrer">Get on Etsy ($24)</a>
+    <a class="btn btn-ghost" href="https://supertymj.gumroad.com/l/free-agent-router-en" target="_blank" rel="noopener noreferrer">Free Agent Router Lite ($0+)</a>
+    <a class="btn btn-ghost" href="https://supertymj.gumroad.com/l/mcp-n8n-ops-pack" target="_blank" rel="noopener noreferrer">MCP &amp; n8n Ops Pack ($39)</a>
+  </div>
+</section>
+  <section class="card"><h2>Frequently Asked Questions</h2><div class="faq-item"><h3>Why do multi-step agent loops get expensive quickly?</h3><p>Each new turn re-sends the growing conversation history plus prior tool outputs. Ten steps with +1,500 token growth per turn consumes far more than 10x the initial prompt.</p></div>
+<div class="faq-item"><h3>How can I shrink context window bloat?</h3><p>Truncate stale tool JSON payloads, summarize completed turns, cache static system instructions, and set strict max-step limits.</p></div>
+<div class="faq-item"><h3>What is Input Growth per Step?</h3><p>The average new tokens (user messages, retrieved chunks, or tool JSON) appended to the context window after every step.</p></div>
+</section>
+  <section class="card"><h2>Related Agent &amp; RAG Budgets Tools</h2><div class="chip-links"><a href="./rag-chunking-embedding-cost-calculator.html">RAG Context &amp; Answer Cost</a><a href="./context-window-bloat-cost-calculator.html">Context Window Bloat</a><a href="./coding-agent-monthly-budget-calculator.html">Coding Agent Budget</a><a href="./ai-support-bot-cost-per-ticket-calculator.html">Support Bot / Ticket</a><a href="./voice-realtime-audio-api-cost-calculator.html">Realtime Turn Token Est.</a><a href="./pdf-document-ocr-token-cost-calculator.html">PDF / Doc Extraction</a><a href="./index.html">Browse All 36 Calculators</a></div></section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><strong>TokenCostDB</strong> — Free AI token, routing, agent burn &amp; n8n ROI calculators (Zero tracking · Local JS)</div>
+      <div>
+        <a href="./index.html">All 36 Calculators</a> ·
+        <a href="./about.html">Methodology &amp; Privacy</a> ·
+        <a href="https://superty-test.github.io/ecomfeedb/" target="_blank" rel="noopener noreferrer">EcomFeeDB</a> ·
+        <a href="https://superty-test.github.io/unitcraftlab/" target="_blank" rel="noopener noreferrer">UnitCraftLab</a>
+      </div>
+    </div>
+    <p class="disclaimer"><strong>Reference Estimate &amp; Non-Advisory Disclaimer:</strong> TokenCostDB presets are editable reference estimates only. LLM API rates, prompt caching tiers, and SaaS pricing change frequently— always verify live billing tables on official provider documentation. This portal is independent and unaffiliated with OpenAI, Anthropic, Google, DeepSeek, Meta, n8n GmbH, or Zapier. Operational planning utility only; not financial, accounting, or legal advice. © 2026 TokenCostDB.</p>
+  </div>
+</footer>
+<script type="application/json" id="calc-config">{"mode":"agent_rag","steps":8,"baseCtx":3500,"growth":1200,"outStep":400,"inRate":3,"outRate":15,"runsDay":200}</script>
+<script src="./calc.js"></script>
+</body>
+</html>
